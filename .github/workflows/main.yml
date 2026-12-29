@@ -1,0 +1,40 @@
+
+name: Compilar Escaner PDF
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip EscanerPDF-proyecto.zip -d source
+
+      - name: Compilar aplicación
+        working-directory: source/EscanerPDF
+        run: gradle assembleDebug
+
+      - name: Guardar instalador APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EscanerPDF-APK
+          path: source/EscanerPDF/app/build/outputs/apk/debug/app-debug.apk
